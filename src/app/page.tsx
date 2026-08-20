@@ -17,5 +17,12 @@ export default function HomePage() {
     DEMO_CLIENT.goals,
   );
 
-  return <TodayClient today={today} initialMeals={meals} initialSummary={summary} />;
+  return (
+    <TodayClient
+      today={today}
+      initialMeals={meals}
+      initialSummary={summary}
+      initialUserId={DEMO_CLIENT.id}
+    />
+  );
 }
