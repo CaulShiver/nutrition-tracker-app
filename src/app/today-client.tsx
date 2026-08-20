@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GoalEditor } from "@/app/components/goal-editor";
 import { PhotoFallback, type PhotoFallbackSubmit } from "@/app/components/photo-fallback";
 import { ReminderBanner } from "@/app/components/reminder-banner";
@@ -51,8 +51,6 @@ export function TodayClient({
   const [queued, setQueued] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [photoThumbs, setPhotoThumbs] = useState<Record<string, string>>({});
-  const userIdRef = useRef(userId);
-  userIdRef.current = userId;
 
   const goals = goalsByUser[userId] ?? DEFAULT_GOALS;
 
@@ -82,7 +80,7 @@ export function TodayClient({
 
   useEffect(() => {
     const onOnline = () => {
-      void refresh(userIdRef.current);
+      void refresh(userId);
     };
     const unsubscribe = subscribeActiveUser((nextId) => {
       setUserId(nextId);
@@ -93,7 +91,7 @@ export function TodayClient({
       unsubscribe();
       window.removeEventListener("online", onOnline);
     };
-  }, [refresh]);
+  }, [refresh, userId]);
 
   async function submitLog(
     text: string,
@@ -115,8 +113,9 @@ export function TodayClient({
       transcript: trimmed,
       photoRef: extras?.photoRef,
     };
-    if (extras?.previewUrl) {
-      setPhotoThumbs((current) => ({ ...current, [clientRequestId]: extras.previewUrl }));
+    const previewUrl = extras?.previewUrl;
+    if (previewUrl) {
+      setPhotoThumbs((current) => ({ ...current, [clientRequestId]: previewUrl }));
     }
     try {
       if (!navigator.onLine) {
