@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { summarizeWeek } from "@/lib/nutrition/summaries";
 import { getStore } from "@/lib/store";
-import { DEMO_CLIENT, DEMO_CLIENT_ID } from "@/lib/users";
+import { DEMO_CLIENT, DEMO_CLIENT_ID, getUser } from "@/lib/users";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -9,10 +9,11 @@ export async function GET(request: NextRequest) {
   const from =
     searchParams.get("from") ??
     new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const goals = getUser(userId)?.goals ?? DEMO_CLIENT.goals;
   const summary = summarizeWeek(
     getStore().meals.filter((meal) => meal.userId === userId),
     from,
-    DEMO_CLIENT.goals,
+    goals,
   );
   return NextResponse.json({ summary });
 }

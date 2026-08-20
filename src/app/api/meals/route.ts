@@ -6,7 +6,7 @@ import {
   type ContextTag,
   type MealSource,
 } from "@/lib/nutrition/schema";
-import { getStore } from "@/lib/store";
+import { getStore, persistStore } from "@/lib/store";
 import { DEMO_CLIENT_ID } from "@/lib/users";
 
 export async function POST(request: NextRequest) {
@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
     photoRef: stringField(body.photoRef),
     loggedAt: stringField(body.loggedAt),
   });
+  persistStore();
 
   return NextResponse.json(result);
 }
