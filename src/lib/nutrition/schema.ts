@@ -82,6 +82,7 @@ export interface UserProfile {
   role: "client" | "coach";
   goals: UserGoals;
   reminderHoursWithoutLog: number;
+  coachId?: string;
 }
 
 export interface PersonalizationRecord {

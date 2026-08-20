@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { correctMeal, deleteMeal } from "@/lib/nutrition/pipeline";
-import { getStore } from "@/lib/store";
+import { getStore, persistStore } from "@/lib/store";
 
 type MealRouteContext = { params: Promise<{ id: string }> };
 
@@ -26,6 +26,7 @@ export async function PATCH(request: NextRequest, context: MealRouteContext) {
   if (!meal) {
     return NextResponse.json({ error: "meal not found" }, { status: 404 });
   }
+  persistStore();
   return NextResponse.json({ meal });
 }
 
@@ -35,5 +36,6 @@ export async function DELETE(_request: NextRequest, context: MealRouteContext) {
   if (!meal) {
     return NextResponse.json({ error: "meal not found" }, { status: 404 });
   }
+  persistStore();
   return NextResponse.json({ meal });
 }
