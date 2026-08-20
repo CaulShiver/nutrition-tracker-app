@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { AdherenceFlags } from "@/app/components/adherence-flags";
 import { MacroStat } from "@/app/components/macro-stat";
+import type { GoalAdjustment } from "@/lib/nutrition/adjustments";
 import type { WeekSummary } from "@/lib/nutrition/summaries";
 
 interface ClientOption {
@@ -43,16 +44,19 @@ export function WeekWorkspace({
   today,
   initialUserId,
   initialSummary,
+  initialAdjustments,
 }: {
   from: string;
   today: string;
   initialUserId: string;
   initialSummary: WeekSummary;
+  initialAdjustments: GoalAdjustment[];
 }) {
   const requestSeq = useRef(0);
   const [userId, setUserId] = useState(initialUserId);
   const [clients, setClients] = useState(FALLBACK_CLIENTS);
   const [summary, setSummary] = useState(initialSummary);
+  const [adjustments, setAdjustments] = useState(initialAdjustments);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
 
   async function hydrateClients() {
@@ -76,12 +80,16 @@ export function WeekWorkspace({
       if (!response.ok) {
         throw new Error("fetch failed");
       }
-      const json = (await response.json()) as { summary: WeekSummary };
+      const json = (await response.json()) as {
+        summary: WeekSummary;
+        adjustments?: GoalAdjustment[];
+      };
       if (seq !== requestSeq.current) {
         return;
       }
       setClients(nextClients);
       setSummary(json.summary);
+      setAdjustments(json.adjustments ?? []);
       setStatus("idle");
     } catch {
       if (seq !== requestSeq.current) {
@@ -143,6 +151,7 @@ export function WeekWorkspace({
         missedDays={summary.missedDays}
         restaurantHeavyDays={summary.restaurantHeavyDays}
         proteinShortDays={summary.proteinShortDays}
+        adjustments={adjustments}
       />
 
       <section className="rounded-3xl border border-line bg-card overflow-hidden">

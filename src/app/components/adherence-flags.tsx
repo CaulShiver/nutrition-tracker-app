@@ -1,3 +1,5 @@
+import type { GoalAdjustment } from "@/lib/nutrition/adjustments";
+
 function FlagGroup({
   label,
   dates,
@@ -30,10 +32,12 @@ export function AdherenceFlags({
   missedDays,
   restaurantHeavyDays,
   proteinShortDays,
+  adjustments = [],
 }: {
   missedDays: string[];
   restaurantHeavyDays: string[];
   proteinShortDays: string[];
+  adjustments?: GoalAdjustment[];
 }) {
   return (
     <section className="rounded-3xl border border-line bg-card p-5">
@@ -43,6 +47,18 @@ export function AdherenceFlags({
         <FlagGroup label="Restaurant-heavy" dates={restaurantHeavyDays} />
         <FlagGroup label="Protein short" dates={proteinShortDays} />
       </div>
+      {adjustments.length > 0 ? (
+        <ul className="mt-5 space-y-2">
+          {adjustments.map((item) => (
+            <li key={item.code} className="text-sm">
+              <span className="uppercase tracking-[0.14em] text-muted">
+                {item.severity}
+              </span>
+              <span className="ml-2">{item.message}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

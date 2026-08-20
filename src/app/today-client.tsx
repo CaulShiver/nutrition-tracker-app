@@ -14,7 +14,6 @@ import {
   type UserGoals,
 } from "@/lib/nutrition/schema";
 import type { DaySummary } from "@/lib/nutrition/summaries";
-import { DEMO_CLIENT } from "@/lib/users";
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -26,7 +25,13 @@ interface SpeechRecognitionLike {
   stop: () => void;
 }
 
-const DEFAULT_GOALS: UserGoals = DEMO_CLIENT.goals;
+const DEFAULT_GOALS: UserGoals = {
+  calories: 2200,
+  proteinG: 135,
+  carbsG: 220,
+  fatG: 70,
+  fiberG: 30,
+};
 
 export function TodayClient({
   today,
@@ -198,7 +203,7 @@ export function TodayClient({
 
   return (
     <div className="space-y-6">
-      {showReminder ? <ReminderBanner /> : null}
+      {showReminder ? <ReminderBanner hasLogToday={meals.length > 0} /> : null}
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="rounded-3xl bg-card border border-line p-6 shadow-[0_20px_60px_rgba(28,25,21,0.06)]">
           <p className="text-sm uppercase tracking-[0.18em] text-muted">Voice first</p>

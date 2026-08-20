@@ -47,8 +47,8 @@ export function usersFilePath(): string {
 
 function ensureParentDir(filePath: string): void {
   const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(/* turbopackIgnore: true */ dir)) {
+    fs.mkdirSync(/* turbopackIgnore: true */ dir, { recursive: true });
   }
 }
 
@@ -57,10 +57,12 @@ export function loadNutritionStore(): NutritionStore | undefined {
     return undefined;
   }
   const file = storeFilePath();
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(/* turbopackIgnore: true */ file)) {
     return undefined;
   }
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<NutritionStore>;
+  const parsed = JSON.parse(
+    fs.readFileSync(/* turbopackIgnore: true */ file, "utf8"),
+  ) as Partial<NutritionStore>;
   return {
     meals: parsed.meals ?? [],
     personalization: parsed.personalization ?? [],
@@ -73,7 +75,7 @@ export function saveNutritionStore(store: NutritionStore): void {
   }
   const file = storeFilePath();
   ensureParentDir(file);
-  fs.writeFileSync(file, `${JSON.stringify(store, null, 2)}\n`, "utf8");
+  fs.writeFileSync(/* turbopackIgnore: true */ file, `${JSON.stringify(store, null, 2)}\n`, "utf8");
 }
 
 export function loadUsers(): UserProfile[] | undefined {
@@ -81,10 +83,12 @@ export function loadUsers(): UserProfile[] | undefined {
     return undefined;
   }
   const file = usersFilePath();
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(/* turbopackIgnore: true */ file)) {
     return undefined;
   }
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as UserProfile[];
+  const parsed = JSON.parse(
+    fs.readFileSync(/* turbopackIgnore: true */ file, "utf8"),
+  ) as UserProfile[];
   return Array.isArray(parsed) ? parsed : undefined;
 }
 
@@ -94,5 +98,5 @@ export function saveUsers(users: UserProfile[]): void {
   }
   const file = usersFilePath();
   ensureParentDir(file);
-  fs.writeFileSync(file, `${JSON.stringify(users, null, 2)}\n`, "utf8");
+  fs.writeFileSync(/* turbopackIgnore: true */ file, `${JSON.stringify(users, null, 2)}\n`, "utf8");
 }

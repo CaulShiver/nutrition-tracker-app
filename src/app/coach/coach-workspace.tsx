@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { AdherenceFlags } from "@/app/components/adherence-flags";
 import { MacroStat } from "@/app/components/macro-stat";
+import type { GoalAdjustment } from "@/lib/nutrition/adjustments";
 import type { CoachMealSummary, CoachReport } from "@/lib/nutrition/reports";
 import type { ContextTag } from "@/lib/nutrition/schema";
 import type { WeekSummary } from "@/lib/nutrition/summaries";
@@ -100,18 +101,21 @@ export function CoachWorkspace({
   initialUserId,
   initialReport,
   initialWeek,
+  initialAdjustments,
 }: {
   from: string;
   to: string;
   initialUserId: string;
   initialReport: CoachReport;
   initialWeek: WeekSummary;
+  initialAdjustments: GoalAdjustment[];
 }) {
   const requestSeq = useRef(0);
   const [userId, setUserId] = useState(initialUserId);
   const [clients, setClients] = useState(FALLBACK_CLIENTS);
   const [report, setReport] = useState(initialReport);
   const [week, setWeek] = useState(initialWeek);
+  const [adjustments, setAdjustments] = useState(initialAdjustments);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
 
   async function hydrateClients() {
@@ -137,13 +141,17 @@ export function CoachWorkspace({
         throw new Error("fetch failed");
       }
       const reportJson = (await reportRes.json()) as { report: CoachReport };
-      const weekJson = (await weekRes.json()) as { summary: WeekSummary };
+      const weekJson = (await weekRes.json()) as {
+        summary: WeekSummary;
+        adjustments?: GoalAdjustment[];
+      };
       if (seq !== requestSeq.current) {
         return;
       }
       setClients(nextClients);
       setReport(reportJson.report);
       setWeek(weekJson.summary);
+      setAdjustments(weekJson.adjustments ?? []);
       setStatus("idle");
     } catch {
       if (seq !== requestSeq.current) {
@@ -222,6 +230,7 @@ export function CoachWorkspace({
         missedDays={week.missedDays}
         restaurantHeavyDays={week.restaurantHeavyDays}
         proteinShortDays={week.proteinShortDays}
+        adjustments={adjustments}
       />
 
       <section className="space-y-4">

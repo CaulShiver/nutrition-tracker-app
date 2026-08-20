@@ -1,4 +1,5 @@
 import { utcDaysAgo, utcToday } from "@/lib/dates";
+import { goalAdjustments } from "@/lib/nutrition/adjustments";
 import { toCoachReport } from "@/lib/nutrition/reports";
 import { summarizeWeek } from "@/lib/nutrition/summaries";
 import { getStore } from "@/lib/store";
@@ -21,6 +22,7 @@ export default function CoachPage() {
       initialUserId={DEMO_CLIENT.id}
       initialReport={report}
       initialWeek={week}
+      initialAdjustments={goalAdjustments(week, DEMO_CLIENT.goals)}
     />
   );
 }
